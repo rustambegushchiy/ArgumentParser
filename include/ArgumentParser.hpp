@@ -1,36 +1,30 @@
 #pragma once
-#include <string>
-#include <deque>
+#include <vector>
 
 class Flag {
-public:
-    Flag(const Flag& flag);
-    Flag(const std::string& flag);
-    std::string getArgument();
-private:
-    std::string flag;
+    Flag(char* flag);
+    char* flag;
+    friend class ArgumentParser;
 };
 
 class Option {
-public:
-    Option(const Option& option);
-    Option(const std::string& option);
-    std::string getArgument();
-private:
-    std::string option;
+    Option(char* option);
+    char* option;
+    friend class ArgumentParser;
 };
 
 class ArgumentParser {
 public:
     ArgumentParser(int argc, char **argv);
-    Flag& addFlag(const std::string& flag);
-    Option& addOption(const std::string& option);
-    bool checkArgument(Flag& flag);
-    bool checkArgument(Option& option);
-    std::string getValue(Option& option);
+    ~ArgumentParser();
+    Flag& AddFlag(char* flag);
+    Option& AddOption(char* option);
+    bool Check(Flag& flag);
+    bool Check(Option& option);
+    const char* GetValue(Option& option);
 private:
     char **argv;
     int argc;
-    std::deque<Flag> flags;
-    std::deque<Option> options;
+    std::vector<Flag*> flags;
+    std::vector<Option*> options;
 };

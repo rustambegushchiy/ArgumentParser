@@ -1,25 +1,13 @@
-#include <ArgumentParser.hpp>
+#include "ArgumentParser.hpp"
 
 //---Flag-----------------------------------------------------------------------
-Flag::Flag(const Flag& flag) {
-    this->flag = flag.flag;
-}
-Flag::Flag(const std::string& flag) {
+Flag::Flag(char* flag) {
     this->flag = flag;
-}
-std::string Flag::getArgument() {
-    return flag;
 }
 
 //---Option---------------------------------------------------------------------
-Option::Option(const Option& option) {
-    this->option = option.option;
-}
-Option::Option(const std::string& option) {
+Option::Option(char* option) {
     this->option = option;
-}
-std::string Option::getArgument() {
-    return option;
 }
 
 //---ArgumentParser-------------------------------------------------------------
@@ -27,40 +15,40 @@ ArgumentParser::ArgumentParser(int argc, char **argv) {
     this->argv = argv;
     this->argc = argc;
 }
-Flag& ArgumentParser::addFlag(const std::string& flag) {
-    flags.emplace_back(flag);
-    return flags.back();
+ArgumentParser::~ArgumentParser() {
+    for (int i = 0; i < flags.size(); i++) { delete flags[i]; }
+    for (int i = 0; i < options.size(); i++) { delete options[i]; }
 }
-Option& ArgumentParser::addOption(const std::string& option) {
-    options.emplace_back(option);
-    return options.back();
+Flag& ArgumentParser::AddFlag(char* flag) {
+    Flag* newFlag = new Flag(flag);
+    flags.push_back(newFlag);
+    return *newFlag;    
 }
-bool ArgumentParser::checkArgument(Flag& flag) {
+Option& ArgumentParser::AddOption(char* option) {
+    Option* newOption = new Option(option);
+    options.push_back(newOption);
+    return *newOption;
+}
+bool ArgumentParser::Check(Flag& flag) {
     for (int i = 1; i < argc; i++) {
-        if (flag.getArgument() == argv[i]) {
-            return true;
-        }
+        if (strcmp(argv[i], flag.flag) == 0) { return true; }
     }
     return false;
 }
-bool ArgumentParser::checkArgument(Option& option) {
+bool ArgumentParser::Check(Option& option) {
     for (int i = 1; i < argc; i++) {
-        if (option.getArgument() == argv[i]) {
-            return true;
-        }
+        if (strcmp(argv[i], option.option) == 0) { return true; }
     }
     return false;
 }
-std::string ArgumentParser::getValue(Option& option) {
+const char* ArgumentParser::GetValue(Option& option) {
     for (int i = 1; i < argc; i++) {
-        if (option.getArgument() == argv[i]) {
+        if (strcmp(option.option, argv[i]) == 0) {
             if (i < (argc - 1)) {
-                std::string value(argv[i + 1]);
+                char* value = (argv[i + 1]);
                 return value;
             }
-            else {
-                return "";
-            }
+            else { return ""; }
         }
     }   
     return "";
