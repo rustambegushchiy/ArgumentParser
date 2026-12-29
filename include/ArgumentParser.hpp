@@ -1,30 +1,16 @@
 #pragma once
+#include <string>
 #include <vector>
 
-class Flag {
-    Flag(char* flag);
-    char* flag;
-    friend class ArgumentParser;
-};
-
-class Option {
-    Option(char* option);
-    char* option;
-    friend class ArgumentParser;
-};
 
 class ArgumentParser {
 public:
     ArgumentParser(int argc, char **argv);
-    ~ArgumentParser();
-    Flag& AddFlag(char* flag);
-    Option& AddOption(char* option);
-    bool Check(Flag& flag);
-    bool Check(Option& option);
-    const char* GetValue(Option& option);
+
+    bool Check(std::string_view flag);
+	bool CheckSequence(std::string_view flags);
+    std::string GetValue(std::string_view flag);
+
 private:
-    char **argv;
-    int argc;
-    std::vector<Flag*> flags;
-    std::vector<Option*> options;
+    std::vector<std::string> flags;
 };
